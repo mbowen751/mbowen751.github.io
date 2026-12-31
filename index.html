@@ -1,6 +1,111 @@
 <!DOCTYPE html>
+<html lang="en">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Matt Bowen</title>
-<h1>Matt Bowen</h1>
-<p>New site coming soon.</p>
+<style>
+  /* Change these colors to restyle the whole page */
+  :root { --bg:#eef3f1; --card:#fff; --text:#17302b; --accent:#0f6b57; --line:#c5d5cf; color-scheme:light; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#10201c; --card:#172c27; --text:#e4efeb; --accent:#6fd3b5; --line:#2e4a42; color-scheme:dark; }
+  }
+  body { margin:0; background:var(--bg); color:var(--text); font:17px/1.5 system-ui, sans-serif; }
+  header, main, footer { max-width:40rem; margin:auto; padding:1rem; }
+  h1 { font-size:2.6rem; margin:1.5rem 0 0; }
+  nav a { margin-right:1rem; }
+  a { color:var(--accent); }
+  section { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:0 1rem .5rem; margin-bottom:1rem; }
+  li { margin-bottom:.4rem; overflow-wrap:anywhere; }
+  input, button { font:inherit; color:inherit; background:var(--card); border:1px solid var(--line); border-radius:6px; padding:.4rem .6rem; }
+  input { width:100%; box-sizing:border-box; margin-bottom:.5rem; }
+  button { cursor:pointer; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Matt Bowen</h1>
+  <p>My projects, wish list and other things.</p>
+  <nav>
+    <a href="#projects">Projects</a>
+    <a href="#wishlist">Wish list</a>
+    <a href="#tracker">Tracker</a>
+    <a href="#games">Games</a>
+  </nav>
+</header>
+
+<main>
+  <section id="projects">
+    <h2>Projects</h2>
+    <ul>
+      <!-- Copy a whole <li> line to add another project -->
+      <li><a href="https://github.com/mbowen751">My GitHub</a>: where my code lives</li>
+      <li>This website: my first HTML project</li>
+    </ul>
+  </section>
+
+  <section id="wishlist">
+    <h2>Wish list</h2>
+    <ul>
+      <li><a href="https://example.com">Something I want</a></li>
+      <li>Another thing</li>
+    </ul>
+  </section>
+
+  <section id="tracker">
+    <h2>Tracker</h2>
+    <p>Saved only in this browser, on this device.</p>
+    <input id="item" aria-label="Thing to track" placeholder="e.g. Finished a book">
+    <button id="add">Add entry</button>
+    <ul id="log"></ul>
+  </section>
+
+  <section id="games">
+    <h2>Games</h2>
+    <p>Coming soon.</p>
+  </section>
+</main>
+
+<footer>mattbowen.us</footer>
+
+<script>
+  // The tracker. You can leave this part alone.
+  let entries = [];
+  try { entries = JSON.parse(localStorage.getItem('log')) || []; } catch (e) {}
+
+  const input = document.getElementById('item');
+  const list = document.getElementById('log');
+
+  function save() {
+    try { localStorage.setItem('log', JSON.stringify(entries)); } catch (e) {}
+  }
+
+  function show() {
+    list.textContent = '';
+    entries.forEach((entry, i) => {
+      const li = document.createElement('li');
+      li.textContent = entry.date + ': ' + entry.text + ' ';
+      const del = document.createElement('button');
+      del.textContent = 'Delete';
+      del.onclick = () => { entries.splice(i, 1); save(); show(); };
+      li.append(del);
+      list.append(li);
+    });
+  }
+
+  function add() {
+    const text = input.value.trim();
+    if (!text) return;
+    entries.unshift({ date: new Date().toLocaleDateString(), text });
+    input.value = '';
+    save();
+    show();
+  }
+
+  document.getElementById('add').onclick = add;
+  input.onkeydown = e => { if (e.key === 'Enter') add(); };
+  show();
+</script>
+</body>
+</html>
