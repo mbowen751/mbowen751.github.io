@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tracker | Matt Bowen</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="projects.html">Projects</a>
+    <a href="wishlist.html">Wish list</a>
+    <a href="tracker.html" aria-current="page">Tracker</a>
+    <a href="games.html">Games</a>
+  </nav>
+
+  <main>
+    <h1>Tracker</h1>
+    <p>Entries are saved only in this browser, on this device.</p>
+    <input id="item" aria-label="Thing to track" placeholder="e.g. Finished a book">
+    <button id="add">Add entry</button>
+    <ul id="log"></ul>
+
+    <script>
+      let entries = [];
+      try { entries = JSON.parse(localStorage.getItem('log')) || []; } catch (e) {}
+      const input = document.getElementById('item');
+      const list = document.getElementById('log');
+
+      function save() {
+        try { localStorage.setItem('log', JSON.stringify(entries)); } catch (e) {}
+      }
+      function show() {
+        list.textContent = '';
+        entries.forEach((entry, i) => {
+          const li = document.createElement('li');
+          li.textContent = entry.date + ': ' + entry.text + ' ';
+          const del = document.createElement('button');
+          del.textContent = 'Delete';
+          del.onclick = () => { entries.splice(i, 1); save(); show(); };
+          li.append(del);
+          list.append(li);
+        });
+      }
+      function add() {
+        const text = input.value.trim();
+        if (!text) return;
+        entries.unshift({ date: new Date().toLocaleDateString(), text });
+        input.value = '';
+        save();
+        show();
+      }
+      document.getElementById('add').onclick = add;
+      input.onkeydown = e => { if (e.key === 'Enter') add(); };
+      show();
+    </script>
+  </main>
+
+  <footer>mattbowen.us</footer>
+</body>
+</html>
