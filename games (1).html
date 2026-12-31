@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Games | Matt Bowen</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="projects.html">Projects</a>
+    <a href="wishlist.html">Wish list</a>
+    <a href="tracker.html">Tracker</a>
+    <a href="games.html" aria-current="page">Games</a>
+  </nav>
+
+  <main>
+    <h1>Snake</h1>
+    <p>Swipe on the board or use the arrow keys.</p>
+    <p aria-live="polite">Score: <b id="score">0</b>, best: <b id="best">0</b> <span id="status"></span></p>
+    <canvas id="board" width="300" height="300" style="width:100%; max-width:24rem; display:block; margin-bottom:1rem; background:var(--card); border:1px solid var(--line); touch-action:none"></canvas>
+    <button id="start">Start game</button>
+  </main>
+
+  <footer>mattbowen.us</footer>
+
+  <script>
+    const N = 15, SIZE = 20;            // board is 15 x 15 squares
+    const SPEED = 160;                  // lower number = faster snake
+    const $ = id => document.getElementById(id);
+    const board = $('board'), ctx = board.getContext('2d');
+    let snake = [{x: 7, y: 7}], food = {x: 11, y: 7};
+    let dir, turns, timer, score, best = 0, from = null;
+    try { best = Number(localStorage.getItem('snakeBest')) || 0; } catch (e) {}
+    $('best').textContent = best;
+
+    const onSnake = p => snake.some(s => s.x === p.x && s.y === p.y);
+
+    function square(p, name) {
+      ctx.fillStyle = getComputedStyle(document.body).getPropertyValue(name);
+      ctx.fillRect(p.x * SIZE + 1, p.y * SIZE + 1, SIZE - 2, SIZE - 2);
+    }
+    function draw() {
+      ctx.clearRect(0, 0, 300, 300);
+      snake.forEach(p => square(p, '--accent'));
+      square(food, '--text');
+    }
+    function placeFood() {
+      do {
+        food = {x: Math.floor(Math.random() * N), y: Math.floor(Math.random() * N)};
+      } while (onSnake(food));
+    }
+    function start() {
+      snake = [{x: 7, y: 7}];
+      dir = {x: 1, y: 0};
+      turns = [];
+      score = 0;
+      $('score').textContent = 0;
+      $('status').textContent = '';
+      placeFood();
+      draw();
+      clearInterval(timer);
+      timer = setInterval(step, SPEED);
+    }
+    function end(message) {
+      clearInterval(timer);
+      $('status').textContent = message;
+      $('start').textContent = 'Play again';
+    }
+    function step() {
+      if (turns.length) dir = turns.shift();
+      const head = {x: snake[0].x + dir.x, y: snake[0].y + dir.y};
+      const ate = head.x === food.x && head.y === food.y;
+      if (!ate) snake.pop();
+      if (head.x < 0 || head.y < 0 || head.x >= N || head.y >= N || onSnake(head)) return end('Game over.');
+      snake.unshift(head);
+      if (ate) {
+        $('score').textContent = ++score;
+        if (score > best) {
+          best = score;
+          $('best').textContent = best;
+          try { localStorage.setItem('snakeBest', best); } catch (e) {}
+        }
+        if (snake.length === N * N) { draw(); return end('You win!'); }
+        placeFood();
+      }
+      draw();
+    }
+    function turn(x, y) {
+      if (!turns) return;
+      const last = turns.length ? turns[turns.length - 1] : dir;
+      if ((x && last.x) || (y && last.y) || turns.length > 1) return;
+      turns.push({x, y});
+    }
+
+    $('start').onclick = () => { start(); $('start').textContent = 'Restart'; };
+    document.addEventListener('keydown', e => {
+      const move = {ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0]}[e.key];
+      if (move) { e.preventDefault(); turn(...move); }
+    });
+    board.onpointerdown = e => { from = e; board.setPointerCapture(e.pointerId); };
+    board.onpointerup = board.onpointercancel = () => { from = null; };
+    board.onpointermove = e => {
+      if (!from) return;
+      const dx = e.clientX - from.clientX, dy = e.clientY - from.clientY;
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 20) return;
+      if (Math.abs(dx) > Math.abs(dy)) turn(Math.sign(dx), 0);
+      else turn(0, Math.sign(dy));
+      from = e;
+    };
+    draw();
+  </script>
+</body>
+</html>
